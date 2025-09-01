@@ -110,7 +110,11 @@ const LeadSubmitForm = () => {
                 sx={{ height: 56, backgroundColor: "#FFF9F2" }}
               >
                 {countryCodes.map((country) => (
-                  <MenuItem key={country.code} value={country.code}>
+                  <MenuItem
+                    key={country.code}
+                    value={country.code}
+                    sx={{ backgroundColor: "#FFF9F2" }}
+                  >
                     +{country.code} ({country.label})
                   </MenuItem>
                 ))}
