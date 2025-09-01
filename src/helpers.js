@@ -1,4 +1,5 @@
 import axios from "axios";
+const SERVER_URL = "http://localhost:3000/api";
 
 export const validateEmail = (email) => {
   const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -52,8 +53,6 @@ export const postLead = async (
   phoneNumber,
   setResponseStatus
 ) => {
-  const SERVER_URL = "http://localhost:3000/api/zapier-trigger";
-
   // Push to dataLayer for Google Analytics
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({
@@ -63,7 +62,7 @@ export const postLead = async (
 
   try {
     // Send data to proxy server, which forwards to Zapier
-    const response = await axios.post(SERVER_URL, {
+    const response = await axios.post(`${SERVER_URL}/zapier-trigger`, {
       firstName,
       lastName,
       email,
@@ -80,3 +79,14 @@ export const postLead = async (
 
 export const imgSrc =
   "https://cdn.prod.website-files.com/659d7a614547395209129493/659d7f03d0f0964a1827a48b_New%20Logo.svg";
+
+export const getPhoneNumbers = async (phoneNumber, setDuplicatePhoneNumber) => {
+  try {
+    const { data } = await axios.get(`${SERVER_URL}/get-phones`);
+    if (data.includes(phoneNumber)) setDuplicatePhoneNumber(true);
+    console.log("Phone Number", phoneNumber);
+    console.log(data.includes(phoneNumber));
+  } catch (error) {
+    console.error("Error fetching phone numbers", error);
+  }
+};

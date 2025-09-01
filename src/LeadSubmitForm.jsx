@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./leadSubmitForm.css";
 
 import Stack from "@mui/material/Stack";
@@ -8,6 +8,8 @@ import MenuItem from "@mui/material/MenuItem";
 import Select from "@mui/material/Select";
 import FormControl from "@mui/material/FormControl";
 import InputLabel from "@mui/material/InputLabel";
+import Alert from "@mui/material/Alert";
+import Snackbar from "@mui/material/Snackbar";
 
 import FeedbackModal from "./FeedbackModal";
 import countryCodes from "./countryCodes";
@@ -16,6 +18,7 @@ import {
   validatePhone,
   formatPhoneNumber,
   postLead,
+  getPhoneNumbers,
   menuProps,
   imgSrc,
 } from "./helpers";
@@ -30,6 +33,13 @@ const LeadSubmitForm = () => {
   const [loading, setLoading] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [responseStatus, setResponseStatus] = useState("success");
+  const [duplicatePhoneNumber, setDuplicatePhoneNumber] = useState(false);
+
+  useEffect(() => {
+    if (phoneNumber.length === 10) {
+      getPhoneNumbers(phoneNumber, setDuplicatePhoneNumber);
+    } else if (duplicatePhoneNumber) setDuplicatePhoneNumber(false);
+  }, [phoneNumber]);
 
   const emailValid = validateEmail(email);
   const phoneValid = validatePhone(phoneNumber);
@@ -58,70 +68,72 @@ const LeadSubmitForm = () => {
   };
 
   return (
-    <Stack spacing={4}>
-      <img height="40" src={imgSrc} />
-      <Stack spacing={2} sx={{ minWidth: 300 }}>
-        <TextField
-          id="first-name"
-          label="First Name"
-          variant="outlined"
-          onChange={(e) => setFirstName(e.target.value)}
-          value={firstName}
-          sx={{ backgroundColor: "#FFFFFF" }}
-        />
-        <TextField
-          id="last-name"
-          label="Last Name"
-          variant="outlined"
-          onChange={(e) => setLastName(e.target.value)}
-          value={lastName}
-          sx={{ backgroundColor: "#FFFFFF" }}
-        />
-        <TextField
-          id="email"
-          label="Email"
-          variant="outlined"
-          error={!emailValid}
-          onChange={(e) => setEmail(e.target.value)}
-          value={email}
-          sx={{ backgroundColor: "#FFFFFF" }}
-        />
-        <Stack direction="row" spacing={1}>
-          <FormControl variant="outlined" size="small" sx={{ width: 85, minHeight: 60 }}>
-            <InputLabel id="country-code">Code</InputLabel>
-            <Select
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              renderValue={(selected) => `+${selected}`}
-              MenuProps={menuProps}
-              label="Age"
-              sx={{ height: 56, backgroundColor: "#FFFFFF" }}
-            >
-              {countryCodes.map((country) => (
-                <MenuItem key={country.code} value={country.code}>
-                  +{country.code} ({country.label})
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
+    <React.Fragment>
+      <Stack spacing={4}>
+        <img height="40" src={imgSrc} />
+        <Stack spacing={2} sx={{ minWidth: 300 }}>
           <TextField
-            id="phone-number"
-            label="Phone Number"
+            id="first-name"
+            label="First Name"
             variant="outlined"
-            error={!phoneValid}
-            onChange={handlePhoneChange}
-            value={formattedPhoneNumber}
-            sx={{ flexGrow: 1, textAlign: "center", backgroundColor: "#FFFFFF", height: "100%" }}
+            onChange={(e) => setFirstName(e.target.value)}
+            value={firstName}
+            sx={{ backgroundColor: "#FFFFFF" }}
           />
+          <TextField
+            id="last-name"
+            label="Last Name"
+            variant="outlined"
+            onChange={(e) => setLastName(e.target.value)}
+            value={lastName}
+            sx={{ backgroundColor: "#FFFFFF" }}
+          />
+          <TextField
+            id="email"
+            label="Email"
+            variant="outlined"
+            error={!emailValid}
+            onChange={(e) => setEmail(e.target.value)}
+            value={email}
+            sx={{ backgroundColor: "#FFFFFF" }}
+          />
+          <Stack direction="row" spacing={1}>
+            <FormControl variant="outlined" size="small" sx={{ width: 85, minHeight: 60 }}>
+              <InputLabel id="country-code">Code</InputLabel>
+              <Select
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                renderValue={(selected) => `+${selected}`}
+                MenuProps={menuProps}
+                label="Age"
+                sx={{ height: 56, backgroundColor: "#FFFFFF" }}
+              >
+                {countryCodes.map((country) => (
+                  <MenuItem key={country.code} value={country.code}>
+                    +{country.code} ({country.label})
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            <TextField
+              id="phone-number"
+              label="Phone Number"
+              variant="outlined"
+              error={!phoneValid || duplicatePhoneNumber}
+              onChange={handlePhoneChange}
+              value={formattedPhoneNumber}
+              sx={{ flexGrow: 1, textAlign: "center", backgroundColor: "#FFFFFF", height: "100%" }}
+            />
+          </Stack>
+          <Button
+            variant="contained"
+            disabled={!(firstName && lastName && emailValid && phoneNumber) || duplicatePhoneNumber}
+            onClick={handleSubmit}
+            sx={{ backgroundColor: "#245DB7" }}
+          >
+            Submit
+          </Button>
         </Stack>
-        <Button
-          variant="contained"
-          disabled={!(firstName && lastName && emailValid && phoneNumber)}
-          onClick={handleSubmit}
-          sx={{ backgroundColor: "#245DB7" }}
-        >
-          Submit
-        </Button>
       </Stack>
       <FeedbackModal
         loading={loading}
@@ -129,7 +141,14 @@ const LeadSubmitForm = () => {
         modalOpen={modalOpen}
         responseStatus={responseStatus}
       />
-    </Stack>
+      <Snackbar
+        open={duplicatePhoneNumber}
+        anchorOrigin={{ vertical: "top", horizontal: "center" }}
+        sx={{ pt: "70px" }}
+      >
+        <Alert severity="warning">Phone number already in use</Alert>
+      </Snackbar>
+    </React.Fragment>
   );
 };
 
