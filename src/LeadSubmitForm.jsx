@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import "./leadSubmitForm.css";
 
 import Stack from "@mui/material/Stack";
@@ -10,6 +10,7 @@ import FormControl from "@mui/material/FormControl";
 import InputLabel from "@mui/material/InputLabel";
 import Alert from "@mui/material/Alert";
 import Snackbar from "@mui/material/Snackbar";
+import Box from "@mui/material/Box";
 
 import FeedbackModal from "./FeedbackModal";
 import countryCodes from "./countryCodes";
@@ -68,7 +69,7 @@ const LeadSubmitForm = () => {
   };
 
   return (
-    <React.Fragment>
+    <Box>
       <Stack spacing={4}>
         <img height="40" src={imgSrc} />
         <Stack spacing={2} sx={{ minWidth: 300 }}>
@@ -78,7 +79,7 @@ const LeadSubmitForm = () => {
             variant="outlined"
             onChange={(e) => setFirstName(e.target.value)}
             value={firstName}
-            sx={{ backgroundColor: "#FFFFFF" }}
+            sx={{ backgroundColor: "#FFF9F2" }}
           />
           <TextField
             id="last-name"
@@ -86,7 +87,7 @@ const LeadSubmitForm = () => {
             variant="outlined"
             onChange={(e) => setLastName(e.target.value)}
             value={lastName}
-            sx={{ backgroundColor: "#FFFFFF" }}
+            sx={{ backgroundColor: "#FFF9F2" }}
           />
           <TextField
             id="email"
@@ -95,7 +96,7 @@ const LeadSubmitForm = () => {
             error={!emailValid}
             onChange={(e) => setEmail(e.target.value)}
             value={email}
-            sx={{ backgroundColor: "#FFFFFF" }}
+            sx={{ backgroundColor: "#FFF9F2" }}
           />
           <Stack direction="row" spacing={1}>
             <FormControl variant="outlined" size="small" sx={{ width: 85, minHeight: 60 }}>
@@ -106,7 +107,7 @@ const LeadSubmitForm = () => {
                 renderValue={(selected) => `+${selected}`}
                 MenuProps={menuProps}
                 label="Age"
-                sx={{ height: 56, backgroundColor: "#FFFFFF" }}
+                sx={{ height: 56, backgroundColor: "#FFF9F2" }}
               >
                 {countryCodes.map((country) => (
                   <MenuItem key={country.code} value={country.code}>
@@ -122,7 +123,12 @@ const LeadSubmitForm = () => {
               error={!phoneValid || duplicatePhoneNumber}
               onChange={handlePhoneChange}
               value={formattedPhoneNumber}
-              sx={{ flexGrow: 1, textAlign: "center", backgroundColor: "#FFFFFF", height: "100%" }}
+              sx={{
+                flexGrow: 1,
+                textAlign: "center",
+                backgroundColor: "#FFF9F2",
+                height: "100%",
+              }}
             />
           </Stack>
           <Button
@@ -148,7 +154,7 @@ const LeadSubmitForm = () => {
       >
         <Alert severity="warning">Phone number already in use</Alert>
       </Snackbar>
-    </React.Fragment>
+    </Box>
   );
 };
 

@@ -28,7 +28,12 @@ body {
   place-items: center;
   min-width: 320px;
   min-height: 100vh;
-  background-color: #f6f9ff;
+  background: linear-gradient(
+    135deg,
+    rgba(36, 93, 183, 0.35),
+    /* #245DB7 */ rgba(246, 208, 82, 0.35),
+    /* #F6D052 */ rgba(249, 124, 107, 0.35) /* #F97C6B */
+  );
 }
 
 h1 {
