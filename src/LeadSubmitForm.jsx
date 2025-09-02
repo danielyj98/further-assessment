@@ -4,23 +4,18 @@ import "./leadSubmitForm.css";
 import Stack from "@mui/material/Stack";
 import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
-import MenuItem from "@mui/material/MenuItem";
-import Select from "@mui/material/Select";
-import FormControl from "@mui/material/FormControl";
-import InputLabel from "@mui/material/InputLabel";
 import Alert from "@mui/material/Alert";
 import Snackbar from "@mui/material/Snackbar";
 import Box from "@mui/material/Box";
 
 import FeedbackModal from "./FeedbackModal";
-import countryCodes from "./countryCodes";
+
 import {
   validateEmail,
   validatePhone,
   formatPhoneNumber,
   postLead,
   getPhoneNumbers,
-  menuProps,
   imgSrc,
 } from "./helpers";
 
@@ -30,7 +25,6 @@ const LeadSubmitForm = () => {
   const [email, setEmail] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [formattedPhoneNumber, setFormattedPhoneNumber] = useState("");
-  const [code, setCode] = useState("1");
   const [loading, setLoading] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [responseStatus, setResponseStatus] = useState("success");
@@ -41,6 +35,11 @@ const LeadSubmitForm = () => {
       getPhoneNumbers(phoneNumber, setDuplicatePhoneNumber);
     } else if (duplicatePhoneNumber) setDuplicatePhoneNumber(false);
   }, [phoneNumber]);
+
+  // Ensures that if a user is able to squeeze in a duplicate number that the warning won't persist after submission
+  useEffect(() => {
+    if (!phoneNumber.length) setDuplicatePhoneNumber(false);
+  }, [duplicatePhoneNumber]);
 
   const emailValid = validateEmail(email);
   const phoneValid = validatePhone(phoneNumber);
@@ -63,8 +62,7 @@ const LeadSubmitForm = () => {
     setEmail("");
     setPhoneNumber("");
     setFormattedPhoneNumber("");
-    setCode("1");
-    await postLead(firstName, lastName, email, code, phoneNumber, setResponseStatus);
+    await postLead(firstName, lastName, email, phoneNumber, setResponseStatus);
     setLoading(false);
   };
 
@@ -98,46 +96,25 @@ const LeadSubmitForm = () => {
             value={email}
             sx={{ backgroundColor: "#FFF9F2" }}
           />
-          <Stack direction="row" spacing={1}>
-            <FormControl variant="outlined" size="small" sx={{ width: 85, minHeight: 60 }}>
-              <InputLabel id="country-code">Code</InputLabel>
-              <Select
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                renderValue={(selected) => `+${selected}`}
-                MenuProps={menuProps}
-                label="Age"
-                sx={{ height: 56, backgroundColor: "#FFF9F2" }}
-              >
-                {countryCodes.map((country) => (
-                  <MenuItem
-                    key={country.code}
-                    value={country.code}
-                    sx={{ backgroundColor: "#FFF9F2" }}
-                  >
-                    +{country.code} ({country.label})
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            <TextField
-              id="phone-number"
-              label="Phone Number"
-              variant="outlined"
-              error={!phoneValid || duplicatePhoneNumber}
-              onChange={handlePhoneChange}
-              value={formattedPhoneNumber}
-              sx={{
-                flexGrow: 1,
-                textAlign: "center",
-                backgroundColor: "#FFF9F2",
-                height: "100%",
-              }}
-            />
-          </Stack>
+          <TextField
+            id="phone-number"
+            label="Phone Number"
+            variant="outlined"
+            error={!phoneValid || duplicatePhoneNumber}
+            onChange={handlePhoneChange}
+            value={formattedPhoneNumber}
+            sx={{
+              flexGrow: 1,
+              textAlign: "center",
+              backgroundColor: "#FFF9F2",
+              height: "100%",
+            }}
+          />
           <Button
             variant="contained"
-            disabled={!(firstName && lastName && emailValid && phoneNumber) || duplicatePhoneNumber}
+            disabled={
+              !(firstName && lastName && email && emailValid && phoneNumber) || duplicatePhoneNumber
+            }
             onClick={handleSubmit}
             sx={{ backgroundColor: "#245DB7" }}
           >

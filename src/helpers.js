@@ -2,7 +2,7 @@ import axios from "axios";
 const SERVER_URL = "http://localhost:3000/api";
 
 export const validateEmail = (email) => {
-  const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const regex = /^[^\s@]+@[^\s@]+\.(com|net|org)$/;
   return email === "" ? true : regex.test(email);
 };
 
@@ -11,9 +11,9 @@ export const validatePhone = (phone) => {
   return phone === "" ? true : regex.test(phone);
 };
 
-export const formatPhoneNumber = (code) => {
+export const formatPhoneNumber = (phoneNumber) => {
   // Strip non-numeric
-  const digits = code.replace(/\D/g, "").slice(0, 10);
+  const digits = phoneNumber.replace(/\D/g, "").slice(0, 10);
 
   let formatted = digits;
   if (digits.length > 3 && digits.length <= 6) {
@@ -27,37 +27,12 @@ export const formatPhoneNumber = (code) => {
   return { raw: digits, display: formatted };
 };
 
-export const menuProps = {
-  sx: {
-    height: 300,
-    "& .css-1tktgsa-MuiPaper-root-MuiPopover-paper-MuiMenu-paper": {
-      height: 200,
-      overflowY: "scroll",
-      "&::-webkit-scrollbar": {
-        background: "transparent",
-        width: "8px",
-      },
-      "&::-webkit-scrollbar-thumb": {
-        backgroundColor: "#c0c0c0",
-        borderRadius: "4px",
-      },
-    },
-  },
-};
-
-export const postLead = async (
-  firstName,
-  lastName,
-  email,
-  code,
-  phoneNumber,
-  setResponseStatus
-) => {
+export const postLead = async (firstName, lastName, email, phoneNumber, setResponseStatus) => {
   // Push to dataLayer for Google Analytics
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({
     event: "user_form_submit",
-    formData: { firstName, lastName, email, phoneNumber: code + phoneNumber },
+    formData: { firstName, lastName, email, phoneNumber },
   });
 
   try {
@@ -84,8 +59,6 @@ export const getPhoneNumbers = async (phoneNumber, setDuplicatePhoneNumber) => {
   try {
     const { data } = await axios.get(`${SERVER_URL}/get-phones`);
     if (data.includes(phoneNumber)) setDuplicatePhoneNumber(true);
-    console.log("Phone Number", phoneNumber);
-    console.log(data.includes(phoneNumber));
   } catch (error) {
     console.error("Error fetching phone numbers", error);
   }
