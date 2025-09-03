@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import "./leadSubmitForm.css";
 
 import Stack from "@mui/material/Stack";
@@ -6,7 +6,6 @@ import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
 import Alert from "@mui/material/Alert";
 import Snackbar from "@mui/material/Snackbar";
-import Box from "@mui/material/Box";
 
 import FeedbackModal from "./FeedbackModal";
 
@@ -37,6 +36,7 @@ const LeadSubmitForm = () => {
   }, [phoneNumber]);
 
   // Ensures that if a user is able to squeeze in a duplicate number that the warning won't persist after submission
+  // Note: There are still checks happening in the backend, this is more of a soft UI validation that will work assuming the user is not lighting quick :)
   useEffect(() => {
     if (!phoneNumber.length) setDuplicatePhoneNumber(false);
   }, [duplicatePhoneNumber]);
@@ -67,7 +67,7 @@ const LeadSubmitForm = () => {
   };
 
   return (
-    <Box>
+    <React.Fragment>
       <Stack spacing={4}>
         <img height="40" src={imgSrc} />
         <Stack spacing={2} sx={{ minWidth: 300 }}>
@@ -94,7 +94,7 @@ const LeadSubmitForm = () => {
             error={!emailValid}
             onChange={(e) => setEmail(e.target.value)}
             value={email}
-            sx={{ backgroundColor: "#FFF9F2" }}
+            sx={{ backgroundColor: "#FFF9F2", pb: "-20px" }}
           />
           <TextField
             id="phone-number"
@@ -103,12 +103,7 @@ const LeadSubmitForm = () => {
             error={!phoneValid || duplicatePhoneNumber}
             onChange={handlePhoneChange}
             value={formattedPhoneNumber}
-            sx={{
-              flexGrow: 1,
-              textAlign: "center",
-              backgroundColor: "#FFF9F2",
-              height: "100%",
-            }}
+            sx={{ backgroundColor: "#FFF9F2", mt: "-20px" }}
           />
           <Button
             variant="contained"
@@ -135,7 +130,7 @@ const LeadSubmitForm = () => {
       >
         <Alert severity="warning">Phone number already in use</Alert>
       </Snackbar>
-    </Box>
+    </React.Fragment>
   );
 };
 
